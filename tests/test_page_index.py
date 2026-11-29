@@ -142,3 +142,23 @@ def test_merge_tree_structures_nested():
     # Chapter 2 should be new (changed)
     chapter2 = result["nodes"][1]
     assert chapter2["content_hash"] == "new_hash"
+
+
+def test_merge_tree_structures_old_children_new_leaf():
+    """Test that merge_tree_structures preserves old children when new is a leaf (no nodes key).
+    This validates the guard at pageindex/page_index.py:171-174."""
+    old = {
+        "structure": "1",
+        "title": "Chapter 1",
+        "nodes": [
+            {"structure": "1.1", "title": "Section 1.1"},
+            {"structure": "1.2", "title": "Section 1.2"},
+        ],
+    }
+    new = {"structure": "1", "title": "Chapter 1"}  # leaf, no nodes key
+    result = merge_tree_structures(old, new)
+    # Should preserve old children (guard: if old_nodes and not new_nodes)
+    assert "nodes" in result
+    assert len(result["nodes"]) == 2
+    assert result["nodes"][0]["title"] == "Section 1.1"
+    assert result["nodes"][1]["title"] == "Section 1.2"
