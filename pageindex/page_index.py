@@ -165,6 +165,11 @@ def merge_tree_structures(
             # Content changed - use new node
             return new_structure
 
+    # If old has children but new is a leaf, preserve old children
+    # This avoids silently dropping the old tree structure during incremental updates
+    if old_nodes and not new_nodes:
+        return old_structure
+
     # At least one has children - merge recursively
     result = new_structure.copy()
     if new_nodes:
